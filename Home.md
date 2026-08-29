@@ -49,8 +49,3 @@ python main.py
 * ESC: Close Menus / Back
 * Left Click: Drag and drop inventory items, click UI buttons.
 * Right Click: Print a full asset loader debug report to the terminal.
-
----
-<div align="center">
-  <small>Created by <b>Freddy Edmunds</b> | <a href="https://github.com/FlamboyantKiwi">GitHub</a> | <a href="https://freddyedmunds.co.uk">freddyedmunds.co.uk</a></small>
-</div>
