@@ -236,13 +236,13 @@ Data classes act as strongly-typed proxies translating raw database records or c
 ```mermaid
 classDiagram
     NamedTuple <|-- EntityConfig
-    EntityConfig *-- EntityState : contains
-    PlantData *-- SpriteRect : contains
-    TextConfig *-- Colour : contains
     ItemData *-- ItemCategory : contains
+    TextConfig *-- Colour : contains
     ItemData *-- ToolType : contains
-    StateStack *-- T : contains
     EntityConfig *-- AnimationGrid : contains
+    PlantData *-- SpriteRect : contains
+    EntityConfig *-- EntityState : contains
+    StateStack *-- T : contains
     class AnimationGrid {
         <<TYPE>>
         -__init__()

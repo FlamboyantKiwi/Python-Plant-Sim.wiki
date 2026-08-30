@@ -75,10 +75,10 @@ classDiagram
     Tile <|-- GroundTile
     Sprite <|-- Tile
     Tile <|-- WaterTile
+    Level *-- MapTileGroup : contains
     Tile *-- Level : contains
     Tile *-- Entity : contains
     Level *-- Tile : contains
-    Level *-- MapTileGroup : contains
     GroundTile *-- Plant : contains
     class Entity {
         <<EXTERNAL>>

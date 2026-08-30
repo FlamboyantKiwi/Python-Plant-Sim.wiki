@@ -18,21 +18,21 @@ classDiagram
     AssetGroup <|-- FontGroup
     AssetGroup <|-- ImageGroup
     SpriteGroup <|-- PlantGroup
-    SpriteGroup *-- SpriteSheet : contains
     AssetLoader *-- ItemCategory : contains
     EntityGroup *-- SpriteSheet : contains
-    AssetLoader *-- TileGroup : contains
     AssetLoader *-- TextGroup : contains
-    DatabaseGroup *-- DatabaseManager : component
     AssetLoader *-- ToolGroup : contains
     AssetLoader *-- PlantGroup : contains
+    DatabaseGroup *-- DatabaseManager : component
     AssetLoader *-- DatabaseGroup : contains
-    AssetLoader *-- ImageGroup : contains
-    AssetLoader *-- EntityGroup : contains
-    AssetLoader *-- ColourGroup : contains
     AssetLoader *-- AssetGroup : contains
     AssetLoader *-- FruitGroup : contains
+    AssetLoader *-- EntityGroup : contains
+    AssetLoader *-- TileGroup : contains
+    AssetLoader *-- ColourGroup : contains
+    AssetLoader *-- ImageGroup : contains
     AssetLoader *-- FontGroup : contains
+    SpriteGroup *-- SpriteSheet : contains
     class DatabaseManager {
         <<EXTERNAL>>
     }

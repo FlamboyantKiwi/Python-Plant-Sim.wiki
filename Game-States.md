@@ -19,14 +19,14 @@ classDiagram
     GameState <|-- BaseUIState
     BaseUIState <|-- CharacterSelectState
     BaseUIState <|-- SettingsState
-    PlayingState *-- HUD : contains
-    PlayingState *-- Player : contains
-    PlayingState *-- PlantGroup : contains
-    ShopState *-- ShopMenu : contains
-    BaseUIState *-- UIElement : contains
-    PlayingState *-- CameraGroup : contains
     PlayingState *-- Level : contains
+    PlayingState *-- Player : contains
+    BaseUIState *-- UIElement : contains
+    ShopState *-- ShopMenu : contains
     BaseUIState *-- UIGroup : contains
+    PlayingState *-- HUD : contains
+    PlayingState *-- CameraGroup : contains
+    PlayingState *-- PlantGroup : contains
     GameState ..> StateID : uses
     class CameraGroup {
         <<EXTERNAL>>
