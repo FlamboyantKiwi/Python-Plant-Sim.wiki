@@ -25,3 +25,8 @@
 * **Survival Mechanics:** Implement comprehensive Health and Stamina systems to manage player energy and gate continuous actions.
 * **Hostile Mobs:** Introduce monster encounters and combat states specifically within the cave and dungeon environments.
 * **Death & Respawn:** Create penalty mechanics and a respawn system tied to the new health and combat loops.
+
+
+
+
+* create entity factory

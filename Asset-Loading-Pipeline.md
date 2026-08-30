@@ -19,9 +19,9 @@ classDiagram
     ConfigGroup <|-- TextGroup
     SpriteGroup <|-- TileGroup
     SpriteGroup <|-- ToolGroup
+    AssetLoader *-- AssetGroup : contains
     SpriteGroup *-- SpriteSheet : contains
     AssetLoader *-- ItemCategory : contains
-    AssetLoader *-- AssetGroup : contains
     class AssetGroup {
         +manager
         +raw_data
@@ -242,7 +242,6 @@ classDiagram
         +get()
         +load()
     }
-```
 ```
 <!-- END_MERMAID -->
 

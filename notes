@@ -1,0 +1,15 @@
+Documentation Cross-Referencing
+
+Update the main navigation files (_Sidebar.md and Home.md) to verify that the newly built database and world architecture pages are fully cross-linked across the wiki index.
+
+Visual Documentation Polish
+
+Insert a concrete visual diagram or screenshot of the raw sprite sheet mapping side-by-side with the final output inside the World-&-Tiles.md marching squares guide to provide instant visual context.
+
+Automated Diagram Verification
+
+Re-run the custom generate_uml.py script across the entire src/ directory to ensure that recent changes to entity composition and tool hierarchies are fully rendered in the repository's Mermaid graphs.
+
+Roadmap Maintenance
+
+Refresh Future-Roadmap.md to check off completed architectural milestones—such as the relational database layer and procedural tile blending—as you finalize the documentation suite.

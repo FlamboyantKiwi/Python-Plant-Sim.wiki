@@ -21,14 +21,19 @@ Before diving into the specific modules, here are a few core technical pillars o
 ## System Architecture Directory
 Use the sidebar or the links below to explore the specific systems that make up the simulation:
 
-*   **[Entities & Components](Link)** - Breakdown of the component-based architecture governing the player, animals, plants, and items.
-*   **[Asset Loading Pipeline](Link)** - How the centralized `AssetLoader` ingests, parses, and smartly caches raw data and spritesheets to optimize memory.
-*   **[Game States](Link)** - The underlying `StateStack` that dictates the flow of the application and allows states to pause, suppress, or draw over one another.
-*   **[World & Tiles (ProcGen)](Link)** - A deep dive into the math and logic behind the Marching Squares algorithm and dynamic tile rendering.
-*   **[UI Architecture](Link)** - How user interfaces are constructed dynamically using the UI Factory pattern and decoupled drag-and-drop controllers.
-*   **[Database Integration](Link)** - Schema and integration details for the SQLite database.
-*   **[Tools & Scripts](Link)** - Custom Python utility scripts built to automate development tasks, including auto-generating enums and UI scaffolding.
-*   **[Future Roadmap](Link)** - Planned features, architectural upgrades, and upcoming gameplay mechanics.
+*   **[Asset Loading Pipeline](Asset-loading-Pipeline.md)** - How the centralized `AssetLoader` ingests, parses, and smartly caches raw data and spritesheets to optimize memory.
+*   **[Game States](Game-States.md)** - The underlying `StateStack` that dictates the flow of the application and allows states to pause, suppress, or draw over one another.
+*   **[World & Tiles (ProcGen)](World-&-Tiles.md)** - A deep dive into the math and logic behind the Marching Squares algorithm and dynamic tile rendering.
+*   **[UI Architecture](UI-Architecture.md)** - How user interfaces are constructed dynamically using the UI Factory pattern and decoupled wrapper controllers.
+* **[Inventory & Shop UI](Inventory-&-Shop-UI.md)** - Comprehensive overview of inventory grids, item tooltips, and interactive merchant shop menus.
+*   **[Database Integration](Database-Intergration.md)** - Schema and integration details for the SQLite database managing game data, views, and assets.
+*   **[Tools & Scripts](Tools-&-Scripts.md)** - Custom Python utility scripts built to automate development tasks, including auto-generating enums and UI scaffolding.
+* **[Types and Data Models](Types-&-Data-Models.md)** - The type-safety backbone centralizing immutable enums, data schemas, geometry helpers, and state stack control.
+* **[Player and Inventory](Player-&-Inventory.md)** - Combines core physics inheritance with modular controllers, input mapping, and a decoupled data-to-UI inventory pipeline
+* **[Items](Items.md)** - Lightweight, data-driven item containers decoupled from Sprite classes and instantiated via the ItemFactory.
+* **[Flora & Fauna](Flora-&-Fauna.md)** - Architecture governing state-driven plants, crops, trees, and animal frameworks managed through centralized factories.
+* **[Custom Sprite Group](Custom-Sprite-Groups.md)** - Specialized Pygame sprite groups (CameraGroup, PlantGroup, UIGroup) handling custom Y-sorting, spatial lookups, and batch processing.
+*   **[Future Roadmap](Future-Roadmap.md)** - Planned features, architectural upgrades, and upcoming gameplay mechanics.
 
 # Getting Started
 To run the project locally, you only need Python 3 installed. The only external dependency is Pygame.  
