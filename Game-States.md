@@ -22,10 +22,10 @@ classDiagram
     BaseUIState *-- UIElement : contains
     GameState ..> StateID : uses
     class StateID {
-        <<External>>
+        <<EXTERNAL>>
     }
     class UIElement {
-        <<External>>
+        <<EXTERNAL>>
     }
     class BaseUIState {
         +back_button
@@ -56,7 +56,7 @@ classDiagram
         +select_character(character_type)
     }
     class GameState {
-        <<abstract>>
+        <<ABSTRACT>>
         +back_button
         +game
         +key_binds
