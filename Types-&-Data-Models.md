@@ -237,12 +237,12 @@ Data classes act as strongly-typed proxies translating raw database records or c
 classDiagram
     NamedTuple <|-- EntityConfig
     EntityConfig *-- EntityState : contains
-    ItemData *-- ItemCategory : contains
-    EntityConfig *-- AnimationGrid : contains
     PlantData *-- SpriteRect : contains
     TextConfig *-- Colour : contains
-    StateStack *-- T : contains
+    ItemData *-- ItemCategory : contains
     ItemData *-- ToolType : contains
+    StateStack *-- T : contains
+    EntityConfig *-- AnimationGrid : contains
     class AnimationGrid {
         <<TYPE>>
         -__init__()
@@ -361,8 +361,8 @@ Mathematical structures handle pixel mapping, sprite slicing, and procedural ter
 ```mermaid
 classDiagram
     SpriteRect <|-- ScaleRect
-    AnimationGrid *-- SpriteRect : contains
     RectPair *-- SpriteRect : contains
+    AnimationGrid *-- SpriteRect : contains
     class SpriteRect {
         +h
         +w

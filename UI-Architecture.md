@@ -16,29 +16,32 @@ Elements are the "dumb" visual building blocks of the interface. They occupy scr
 <!-- BEGIN_MERMAID: elements_uml -->
 ```mermaid
 classDiagram
-    Sprite <|-- UIElement
-    StateElement <|-- Button
-    UIElement <|-- ProgressBar
-    Button <|-- Slot
-    UIElement <|-- StateElement
     UIElement <|-- TextBox
-    Slot *-- Item : contains
+    StateElement <|-- Button
+    UIElement <|-- StateElement
+    Button <|-- Slot
+    UIElement <|-- ProgressBar
+    Sprite <|-- UIElement
     Slot *-- TextBox : contains
+    Slot *-- Item : contains
     class Item {
         <<EXTERNAL>>
     }
     class Sprite {
         <<EXTERNAL>>
     }
-    class UIElement {
-        +image
+    class TextBox {
+        -_text
+        +align
+        +config
         +is_visible
-        +rect
+        +text_getter
+        +text_rect
+        +text_surf
         -__init__()
-        +copy_image()
+        -_render_text()
         +draw()
-        +handle_click()
-        +is_click()
+        +set_text()
         +update()
     }
     class Button {
@@ -49,6 +52,26 @@ classDiagram
         +draw()
         +handle_click()
         +is_click()
+        +update()
+    }
+    class StateElement {
+        +image
+        +is_active
+        +is_hovered
+        -__init__()
+        +update()
+    }
+    class Slot {
+        +index
+        +info_text
+        +item
+        +last_count
+        +price
+        -__init__()
+        -_update_text()
+        +draw()
+        +set_item()
+        +set_price()
         +update()
     }
     class ProgressBar {
@@ -65,38 +88,15 @@ classDiagram
         +draw()
         +update()
     }
-    class Slot {
-        +index
-        +info_text
-        +item
-        +last_count
-        +price
-        -__init__()
-        -_update_text()
-        +draw()
-        +set_item()
-        +set_price()
-        +update()
-    }
-    class StateElement {
+    class UIElement {
         +image
-        +is_active
-        +is_hovered
-        -__init__()
-        +update()
-    }
-    class TextBox {
-        -_text
-        +align
-        +config
         +is_visible
-        +text_getter
-        +text_rect
-        +text_surf
+        +rect
         -__init__()
-        -_render_text()
+        +copy_image()
         +draw()
-        +set_text()
+        +handle_click()
+        +is_click()
         +update()
     }
 ```
@@ -115,21 +115,13 @@ Instead of creating rigid subclasses like `BorderedFlashingButton`, the engine u
 ```mermaid
 classDiagram
     BaseWrapper <|-- BorderWrapper
-    BaseWrapper <|-- FlashWrapper
-    BaseWrapper <|-- ImageSwapWrapper
-    BaseWrapper <|-- ShadowWrapper
     BaseWrapper <|-- TooltipWrapper
+    BaseWrapper <|-- FlashWrapper
+    BaseWrapper <|-- ShadowWrapper
+    BaseWrapper <|-- ImageSwapWrapper
     FlashWrapper *-- Timer : contains
     class Timer {
         <<EXTERNAL>>
-    }
-    class BaseWrapper {
-        +target
-        -__getattr__()
-        -__init__()
-        -__setattr__()
-        +draw()
-        +update()
     }
     class BorderWrapper {
         +surf_active
@@ -138,6 +130,13 @@ classDiagram
         -__init__()
         -_create_border_surf()
         +draw()
+    }
+    class TooltipWrapper {
+        +offset
+        +tooltip
+        -__init__()
+        +draw()
+        +update()
     }
     class FlashWrapper {
         +flash_timer
@@ -148,13 +147,6 @@ classDiagram
         +draw()
         +start_flash()
         +stop_flash()
-        +update()
-    }
-    class ImageSwapWrapper {
-        +surf_active
-        +surf_hover
-        +surf_normal
-        -__init__()
         +update()
     }
     class ShadowWrapper {
@@ -168,11 +160,19 @@ classDiagram
         +set_text()
         +update()
     }
-    class TooltipWrapper {
-        +offset
-        +tooltip
+    class BaseWrapper {
+        +target
+        -__getattr__()
         -__init__()
+        -__setattr__()
         +draw()
+        +update()
+    }
+    class ImageSwapWrapper {
+        +surf_active
+        +surf_hover
+        +surf_normal
+        -__init__()
         +update()
     }
 ```

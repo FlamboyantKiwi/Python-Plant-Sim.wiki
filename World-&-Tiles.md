@@ -75,11 +75,11 @@ classDiagram
     Tile <|-- GroundTile
     Sprite <|-- Tile
     Tile <|-- WaterTile
-    GroundTile *-- Plant : contains
     Tile *-- Level : contains
     Tile *-- Entity : contains
-    Level *-- MapTileGroup : contains
     Level *-- Tile : contains
+    Level *-- MapTileGroup : contains
+    GroundTile *-- Plant : contains
     class Entity {
         <<EXTERNAL>>
     }
@@ -92,6 +92,32 @@ classDiagram
     class Sprite {
         <<EXTERNAL>>
     }
+    class MapGenerator {
+        +DIRT_NODE
+        +GRASS_NODE
+        +WATER_NODE
+        +draw_blob()
+        +generate()
+    }
+    class Level {
+        +MAP_HEIGHT
+        +MAP_WIDTH
+        +all_tiles
+        +node_map
+        +plant_group
+        +player_sprite
+        +tile_grid
+        -__init__()
+        -_get_node_status()
+        -_get_tile_assets()
+        +draw()
+        +generate_level()
+        +get_tile()
+        +spawn_plant()
+        +tile_list()
+        +till_map_node()
+        +update()
+    }
     class GroundTile {
         +base_image
         +image
@@ -103,13 +129,6 @@ classDiagram
         +refresh_terrain()
         +till()
         +water()
-    }
-    class MapGenerator {
-        +DIRT_NODE
-        +GRASS_NODE
-        +WATER_NODE
-        +draw_blob()
-        +generate()
     }
     class Tile {
         -_base_obstructed
@@ -139,25 +158,6 @@ classDiagram
         -__init__()
         +refresh_terrain()
         +water()
-    }
-    class Level {
-        +MAP_HEIGHT
-        +MAP_WIDTH
-        +all_tiles
-        +node_map
-        +plant_group
-        +player_sprite
-        +tile_grid
-        -__init__()
-        -_get_node_status()
-        -_get_tile_assets()
-        +draw()
-        +generate_level()
-        +get_tile()
-        +spawn_plant()
-        +tile_list()
-        +till_map_node()
-        +update()
     }
 ```
 <!-- END_MERMAID -->

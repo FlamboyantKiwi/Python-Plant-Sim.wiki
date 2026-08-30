@@ -6,33 +6,33 @@ The asset pipeline ensures memory efficiency and crash prevention by strictly de
 <!-- BEGIN_MERMAID: asset_loaders_uml -->
 ```mermaid
 classDiagram
+    AssetGroup <|-- SpriteGroup
+    SpriteGroup <|-- FruitGroup
+    ConfigGroup <|-- TextGroup
     ConfigGroup <|-- ColourGroup
     AssetGroup <|-- ConfigGroup
-    AssetGroup <|-- DatabaseGroup
     SpriteGroup <|-- EntityGroup
-    AssetGroup <|-- FontGroup
-    SpriteGroup <|-- FruitGroup
-    AssetGroup <|-- ImageGroup
-    SpriteGroup <|-- PlantGroup
-    AssetGroup <|-- SpriteGroup
-    ConfigGroup <|-- TextGroup
+    AssetGroup <|-- DatabaseGroup
     SpriteGroup <|-- TileGroup
     SpriteGroup <|-- ToolGroup
-    DatabaseGroup *-- DatabaseManager : component
-    AssetLoader *-- ColourGroup : contains
-    AssetLoader *-- FruitGroup : contains
-    EntityGroup *-- SpriteSheet : contains
-    AssetLoader *-- FontGroup : contains
-    AssetLoader *-- ItemCategory : contains
-    AssetLoader *-- TileGroup : contains
-    AssetLoader *-- ImageGroup : contains
-    AssetLoader *-- ToolGroup : contains
-    AssetLoader *-- DatabaseGroup : contains
+    AssetGroup <|-- FontGroup
+    AssetGroup <|-- ImageGroup
+    SpriteGroup <|-- PlantGroup
     SpriteGroup *-- SpriteSheet : contains
+    AssetLoader *-- ItemCategory : contains
+    EntityGroup *-- SpriteSheet : contains
+    AssetLoader *-- TileGroup : contains
     AssetLoader *-- TextGroup : contains
-    AssetLoader *-- AssetGroup : contains
+    DatabaseGroup *-- DatabaseManager : component
+    AssetLoader *-- ToolGroup : contains
     AssetLoader *-- PlantGroup : contains
+    AssetLoader *-- DatabaseGroup : contains
+    AssetLoader *-- ImageGroup : contains
     AssetLoader *-- EntityGroup : contains
+    AssetLoader *-- ColourGroup : contains
+    AssetLoader *-- AssetGroup : contains
+    AssetLoader *-- FruitGroup : contains
+    AssetLoader *-- FontGroup : contains
     class DatabaseManager {
         <<EXTERNAL>>
     }
@@ -44,6 +44,17 @@ classDiagram
         +SEED
         +TOOL
     }
+    class SpriteGroup {
+        +SCALE_FACTOR
+        +TILE_SIZE
+        +loaded_sheets
+        +sheet_files
+        -__init__()
+        -_get_tight_strip()
+        -_iter_rows()
+        +debug_print()
+        +get_sheet()
+    }
     class AssetGroup {
         <<ABSTRACT>>
         +manager
@@ -54,6 +65,74 @@ classDiagram
         +debug_print()
         +load()
         +print_line_break()
+    }
+    class FruitGroup {
+        +cache
+        +containers
+        +seed_bags
+        -__init__()
+        -_create_strip()
+        -_extract_supplies()
+        +get()
+        +get_seed()
+        +load()
+    }
+    class TextGroup {
+        +default
+        +get_config()
+        +load()
+    }
+    class ColourGroup {
+        +default
+        -__init__()
+        +get_colour()
+        +load()
+    }
+    class ConfigGroup {
+        +default
+        +missing
+        -__init__()
+        +debug_print()
+        +get_val()
+    }
+    class EntityGroup {
+        +get_sprite()
+        +load()
+    }
+    class DatabaseGroup {
+        +db
+        +missing_ids
+        -__init__()
+        -_log_missing()
+        +clean_up()
+        +debug_print()
+        +get_item()
+        +get_plant()
+        +get_shop()
+        +load()
+    }
+    class TileGroup {
+        +build_marching_tile()
+        +load()
+    }
+    class ToolGroup {
+        +ITEM_SIZE
+        +get()
+        +load()
+    }
+    class FontGroup {
+        -__init__()
+        +debug_print()
+        +get_font()
+        +load()
+    }
+    class SpriteSheet {
+        +name
+        +path
+        +sheet
+        -__init__()
+        +extract_tiles_by_dimensions()
+        +get_image()
     }
     class AssetLoader {
         -_image_routers
@@ -87,52 +166,6 @@ classDiagram
         +shop()
         +sprite()
     }
-    class ColourGroup {
-        +default
-        -__init__()
-        +get_colour()
-        +load()
-    }
-    class ConfigGroup {
-        +default
-        +missing
-        -__init__()
-        +debug_print()
-        +get_val()
-    }
-    class DatabaseGroup {
-        +db
-        +missing_ids
-        -__init__()
-        -_log_missing()
-        +clean_up()
-        +debug_print()
-        +get_item()
-        +get_plant()
-        +get_shop()
-        +load()
-    }
-    class EntityGroup {
-        +get_sprite()
-        +load()
-    }
-    class FontGroup {
-        -__init__()
-        +debug_print()
-        +get_font()
-        +load()
-    }
-    class FruitGroup {
-        +cache
-        +containers
-        +seed_bags
-        -__init__()
-        -_create_strip()
-        -_extract_supplies()
-        +get()
-        +get_seed()
-        +load()
-    }
     class ImageGroup {
         +failures
         -__init__()
@@ -143,39 +176,6 @@ classDiagram
     }
     class PlantGroup {
         -_extract_plants()
-        +load()
-    }
-    class SpriteSheet {
-        +name
-        +path
-        +sheet
-        -__init__()
-        +extract_tiles_by_dimensions()
-        +get_image()
-    }
-    class SpriteGroup {
-        +SCALE_FACTOR
-        +TILE_SIZE
-        +loaded_sheets
-        +sheet_files
-        -__init__()
-        -_get_tight_strip()
-        -_iter_rows()
-        +debug_print()
-        +get_sheet()
-    }
-    class TextGroup {
-        +default
-        +get_config()
-        +load()
-    }
-    class TileGroup {
-        +build_marching_tile()
-        +load()
-    }
-    class ToolGroup {
-        +ITEM_SIZE
-        +get()
         +load()
     }
 ```
