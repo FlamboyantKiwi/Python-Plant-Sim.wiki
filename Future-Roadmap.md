@@ -3,18 +3,19 @@
 ## Phase 1: Engine Foundations & Core Architecture
 *Establishes the foundational engine frameworks required for subsequent gameplay features.*
 
-* **Create Entity Factory:** Build the architectural pattern for instantiating objects (required before spawning resources, animals, or mobs).
+* **Animal & NPC Factory:** Build the architectural pattern for instantiating dynamic characters and livestock.
 * **Survival Mechanics:** Implement comprehensive Health and Stamina systems to manage player energy and gate continuous actions.
 * **Gamepad Support:** Expand the `controls.py` module to dynamically map and support controllers alongside keyboard inputs.
 * **Settings & Customization Menu:** Implement a fully interactive settings UI to manage master volume, audio sliders, and custom keybinding/rebind options.
 * **Audio Engine:** Integrate a centralized audio manager for background music fading and spatial sound effects.
 
+* **Procedural Resource Generation:** Procedurally spawn trees, boulders, ore and plants (and later animals) into the world. 
+
 ## Phase 2: Environment & Core Gameplay Loops
 *Populates the world with interactable elements and establishes the primary gameplay loop.*
-
+* **Continued Resource Harvesting:** Make trees, boulders, and ore veins (copper, iron, gold) interact-able, so that players can break down for raw materials. *(Requires Procedural Resource Generation)*
 * **Advanced Terrain:** Add new procedural tile types, expanded biomes, and unique map generation noise.
-* **Resource Generation & Harvesting:** Spawn interactable trees, boulders, and ore veins (copper, iron, gold) that players can break down for raw materials. *(Requires: Entity Factory)*
-* **Expanded Tool Interactions:** Implement distinct mechanics and targeted hitboxes for gathering and combat tools (Sword, Bow & Arrow, Dagger, Fishing Rod, Hammer, Pickaxe, Scythe, Shovel, Staff, Watering Can). *(Requires: Survival Mechanics, Resource Generation)*
+* **Expanded Tool Interactions:** Implement distinct mechanics and better targeted hitboxes for gathering and combat tools (Sword, Bow & Arrow, Dagger, Fishing Rod, Hammer, Pickaxe, Scythe, Shovel, Staff, Watering Can). *(Requires: Survival Mechanics, Resource Generation)*
 * **Day/Night Cycle:** Introduce an ambient lighting system and time-based environmental states.
 
 ## Phase 3: Advanced Systems & Economy
