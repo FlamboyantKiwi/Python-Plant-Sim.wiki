@@ -274,10 +274,14 @@ The `AssetLoader` serves as the global resource manager. Gameplay entities never
 ## Modular Sub-Groups
 Resource processing is divided into highly focused classes that inherit from the universal `AssetGroup` base class. Every subclass automatically receives its own unique `storage` dictionary to cache processed data:
 
-*   **DatabaseGroup:** Maintains the active SQLite connection, serving proxy `ItemData`, `PlantData`, and `ShopData` objects.
-*   **EntityGroup:** Automatically slices raw character spritesheets into multi-dimensional dictionaries, mapping them securely by `EntityState` and `Direction` enums.
-*   **TileGroup:** Extracts regional textures from environmental spritesheets and dynamically stitches them together to support the marching squares algorithm.
-*   **FruitGroup:** Contains specialized logic for combining and caching composite sprites, such as layering crops inside containers or rendering quality-ranked seed bags.
+*   **DatabaseGroup:** Maintains the active SQLite connection, serving proxy `ItemData`, `PlantData`, and `ShopData` objects. This group bridges the asset loader to the [Database Integration](Database-Intergration) architecture, executing efficient relational queries to decouple static balancing and configuration data from core Python execution logic.
+*   **EntityGroup:** Automatically slices raw character spritesheets into multi-dimensional dictionaries, mapping them securely by `EntityState` and `Direction` enums. This specialized group supplies multi-directional frame data directly to the `Animal` class within the [Flora & Fauna](Flora-&-Fauna) subsystem, as well as the `Player` class via the AnimationController component detailed in the [Player & Inventory](Player-&-Inventory) subsystem.
+*   **TileGroup:** Extracts regional textures from environmental spritesheets and dynamically stitches them together to support the marching squares algorithm, outlined in [World & Tiles](World-&-Tiles).
+*   **FruitGroup:** Contains specialized logic for combining and caching composite sprites, such as layering crops inside containers or rendering quality-ranked seed bags. It provides the visual textures for consumable and seed items tied to the FoodItem and SeedItem behaviors outlined in [Items & Tools](Items-&-Tools).
+
+* **PlantGroup:** Manages the targeted asset loading, slicing, and visual frame mapping specifically dedicated to `Plant` entity assets in [Flora & Fauna](Flora-&-Fauna), allowing agricultural crops to independently update their growth stages.
+
+* **ToolGroup:** Focuses on the isolated asset parsing and caching required for tool item images. It delivers the runtime graphics supporting non-consumable equipment driven by the Strategy Pattern as described in [Items & Tools](Items-&-Tools).
 
 ## Caching, Resilience, and Telemetry
 A major focus of this architecture is production readiness and developer experience:

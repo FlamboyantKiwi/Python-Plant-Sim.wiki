@@ -21,7 +21,7 @@ The `ShopMenu` is a comprehensive, toggleable interface (`is_open`) that facilit
 
 
 ## Diagram
-<!-- BEGIN_MERMAID: states_uml -->
+<!-- BEGIN_MERMAID: inventory_uml.md -->
 ```mermaid
 classDiagram
     GameState <|-- BaseUIState

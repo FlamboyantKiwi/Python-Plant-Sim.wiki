@@ -30,7 +30,7 @@ Use the sidebar or the links below to explore the specific systems that make up 
 *   **[Tools & Scripts](Tools-&-Scripts)** - Custom Python utility scripts built to automate development tasks, including auto-generating enums and UI scaffolding.
 * **[Types and Data Models](Types-&-Data-Models)** - The type-safety backbone centralizing immutable enums, data schemas, geometry helpers, and state stack control.
 * **[Player and Inventory](Player-&-Inventory)** - Combines core physics inheritance with modular controllers, input mapping, and a decoupled data-to-UI inventory pipeline
-* **[Items](Items)** - Lightweight, data-driven item containers decoupled from Sprite classes and instantiated via the ItemFactory.
+* **[Items](Items-&-Tools)** - Lightweight, data-driven item containers decoupled from Sprite classes and instantiated via the ItemFactory.
 * **[Flora & Fauna](Flora-&-Fauna)** - Architecture governing state-driven plants, crops, trees, and animal frameworks managed through centralized factories.
 * **[Custom Sprite Group](Custom-Sprite-Groups)** - Specialized Pygame sprite groups (CameraGroup, PlantGroup, UIGroup) handling custom Y-sorting, spatial lookups, and batch processing.
 *   **[Future Roadmap](Future-Roadmap)** - Planned features, architectural upgrades, and upcoming gameplay mechanics.

@@ -10,23 +10,46 @@ The `Level` class serves as the central manager, responsible for either loading 
 *   The `generate_level` method iterates through this map, calculating a 9-node status for every coordinate to instantiate the correct tile type and asset visuals.
 
 **The 9-Node Index Grid:**
-| Top-Left (0) | Top-Center (1) | Top-Right (2) |
-| :---: | :---: | :---: |
-| **Mid-Left (3)** | **Center Tile (4)** | **Mid-Right (5)** |
-| **Bot-Left (6)** | **Bot-Center (7)** | **Bot-Right (8)** |
+| 0 | 1 | 2 |
+| :--: | :--: | :--: |
+| **3** | **4** | **5** |
+| **6** | **7** | **8** |
 
 ## Procedural Terrain Blending (Marching Tiles)
 To ensure organic, seamless visual transitions between different terrain types (like grass, tilled dirt, and water), the engine employs a specialized Quadrant-Based Marching Squares (bitmasking) technique. Instead of requiring monolithic images for every possible terrain shape, edge, and corner, tiles are dynamically assembled at runtime.
 
-*   **The `MarchingLayout` Mapping:** A structural configuration maps a 4-bit integer (ranging from 0 to 15) to specific sub-tile coordinates `(row, col)` on a master sprite sheet. It cleanly categorizes terrain shapes into 1-sided corners, 2-sided adjacent edges, diagonals, and solid states. It also supports arrays of tuples `(row, col, rotation)`, allowing the engine to pick randomized variants and apply on-the-fly transformations to minimize repetitive tiling patterns.
-*   **Quadrant Sub-division:** When a new graphical tile is needed, the `build_marching_tile` method spawns an empty transparent surface. It conceptually divides this block into four equal quadrants (Top-Left, Top-Right, Bottom-Left, Bottom-Right).
-*   **Neighbor Bitmasking:** The engine evaluates 9 neighboring nodes surrounding the tile. For each quadrant, it isolates four relevant boolean nodes. For example, the top-left quadrant checks the nodes at index 0, 1, 3, and 4. These truths are multiplied by powers of two (1, 2, 4, 8) and summed to produce an exact 0-15 bitmask integer.
+* **The `MarchingLayout` Mapping:** A structural configuration maps a 4-bit integer (ranging from 0 to 15) to specific sub-tile coordinates `(row, col)` on a master sprite sheet. It cleanly categorizes terrain shapes into 1-sided corners, 2-sided adjacent edges, diagonals, and solid states. It also supports arrays of tuples `(row, col, rotation)`, allowing the engine to pick randomized variants and apply on-the-fly transformations to minimize repetitive tiling patterns.
+* **Quadrant Sub-division:** When a new graphical tile is needed, the `build_marching_tile` method spawns an empty transparent surface. It conceptually divides this block into four equal quadrants (Top-Left, Top-Right, Bottom-Left, Bottom-Right), mapping each to a 2x2 subset of the 9-node neighborhood grid:
 
-**Example: Top-Left Quadrant Calculation**
-The top-left quadrant looks at indices `0, 1, 3, and 4`. If the nodes are active (True = 1, False = 0), they are multiplied by powers of two:
-> `Mask = (Node[0] * 1) + (Node[1] * 2) + (Node[3] * 4) + (Node[4] * 8)`
+<p align="center">
+<img src="images/Four_Quadrants.svg" width="60%">
+</p>
 
-*   **Dynamic Assembly:** This integer mask is fed into the `MarchingLayout` to retrieve the correct sub-tile from the 1D `tileset` array. The engine applies any required mathematical rotations and blits the quadrant into place. After iterating through all four quadrants, a perfectly blended terrain tile is finalized and returned.
+* **Neighbor Bitmasking:** The engine evaluates 9 neighboring nodes surrounding the tile. For each quadrant, it isolates four relevant node states. If the nodes are active (True = 1, False = 0), they are multiplied by powers of two (`1, 2, 4, 8`) and summed to produce an exact 0–15 bitmask integer:
+
+  > `Mask = (Node[A] * 1) + (Node[B] * 2) + (Node[C] * 4) + (Node[D] * 8)`
+
+  **Calculation Examples:**
+
+  * **Single Corner (Mask = 8):**
+    <p align="center">
+        <img src="images/Node_Mask_8.svg" width="50%" alt="Node Mask 8 Diagram">
+    </p>
+
+    * Only the bottom-right corner (D) intersects the terrain, making it active.
+    * Mapping this to the power-of-two weights isolates node 8.
+    * Calculation: $(0 \times 1) + (0 \times 2) + (0 \times 4) + (1 \times 8) = \mathbf{8}$.
+
+  * **Adjacent Edge (Mask = 10):**
+    <p align="center">
+        <img src="images/Node_Mask_10.svg" width="50%" alt="Node Mask 10 Diagram">
+    </p>
+
+    * Both right-side corners (B and D) intersect the terrain, creating a vertical edge slice.
+    * Mapping these to their weights activates nodes 2 and 8.
+    * Calculation: $(0 \times 1) + (1 \times 2) + (0 \times 4) + (1 \times 8) = 2 + 8 = \mathbf{10}$.
+
+* **Dynamic Assembly:** This integer mask is fed into the `MarchingLayout` to retrieve the correct sub-tile from the 1D `tileset` array. The engine applies any required mathematical rotations and blits the quadrant into place. After iterating through all four quadrants, a perfectly blended terrain tile is finalized and returned.
 
 ```mermaid
 graph TD
@@ -44,95 +67,7 @@ The terrain is built on a factory pattern to seamlessly manage different environ
 *   **`GroundTile`:** Encapsulates all crop and farming logic. It tracks interaction states such as `tillable`, `is_tilled`, and `watered`, while handling visual updates for dirt and grass overlays.
 *   **`WaterTile`:** A specialized tile type that represents bodies of water and actively blocks entity movement by acting as an obstructed surface.
 *   **Dynamic Updating:** Actions like `till_map_node` dynamically convert standard grass tiles into dirt and automatically trigger visual refreshes for the surrounding terrain.
+
+## UML Diagram
 <!-- BEGIN_MERMAID: world_uml -->
-```mermaid
-classDiagram
-    Tile <|-- GroundTile
-    Sprite <|-- Tile
-    Tile <|-- WaterTile
-    GroundTile *-- Plant : contains
-    Tile *-- Level : contains
-    Tile *-- Entity : contains
-    Level *-- MapTileGroup : contains
-    Level *-- Tile : contains
-    class Entity {
-        <<EXTERNAL>>
-    }
-    class MapTileGroup {
-        <<EXTERNAL>>
-    }
-    class Plant {
-        <<EXTERNAL>>
-    }
-    class Sprite {
-        <<EXTERNAL>>
-    }
-    class GroundTile {
-        +base_image
-        +image
-        +is_tilled
-        +tillable
-        +watered
-        -__init__()
-        +plant()
-        +refresh_terrain()
-        +till()
-        +water()
-    }
-    class MapGenerator {
-        +DIRT_NODE
-        +GRASS_NODE
-        +WATER_NODE
-        +draw_blob()
-        +generate()
-    }
-    class Tile {
-        -_base_obstructed
-        +detail_image
-        +grid_x
-        +grid_y
-        +image
-        +is_tilled
-        +level
-        +occupant
-        +position
-        +rect
-        +tile_type_key
-        +tillable
-        +watered
-        -__init__()
-        +add_occupant()
-        +plant()
-        +refresh_terrain()
-        +till()
-        +water()
-    }
-    class WaterTile {
-        -_base_obstructed
-        +base_image
-        +image
-        -__init__()
-        +refresh_terrain()
-        +water()
-    }
-    class Level {
-        +MAP_HEIGHT
-        +MAP_WIDTH
-        +all_tiles
-        +node_map
-        +plant_group
-        +player_sprite
-        +tile_grid
-        -__init__()
-        -_get_node_status()
-        -_get_tile_assets()
-        +draw()
-        +generate_level()
-        +get_tile()
-        +spawn_plant()
-        +tile_list()
-        +till_map_node()
-        +update()
-    }
-```
 <!-- END_MERMAID -->
