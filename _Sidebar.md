@@ -1,7 +1,6 @@
 * [Home](Home)
 * [Asset Loading Pipeline](Asset-Loading-Pipeline)
 * [Game States](Game-States)
-* [Entities & Components](Entities-&-Components)
 * [World & Tiles](World-&-Tiles)
 * [UI Architecture](UI-Architecture)
 * [Inventory & Shop UI](Inventory-&-Shop-UI)
