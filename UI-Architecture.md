@@ -16,12 +16,12 @@ Elements are the "dumb" visual building blocks of the interface. They occupy scr
 <!-- BEGIN_MERMAID: elements_uml -->
 ```mermaid
 classDiagram
-    UIElement <|-- TextBox
-    StateElement <|-- Button
-    UIElement <|-- StateElement
-    Button <|-- Slot
-    UIElement <|-- ProgressBar
     Sprite <|-- UIElement
+    StateElement <|-- Button
+    UIElement <|-- ProgressBar
+    Button <|-- Slot
+    UIElement <|-- StateElement
+    UIElement <|-- TextBox
     Slot *-- TextBox : contains
     Slot *-- Item : contains
     class Item {
@@ -30,18 +30,15 @@ classDiagram
     class Sprite {
         <<EXTERNAL>>
     }
-    class TextBox {
-        -_text
-        +align
-        +config
+    class UIElement {
+        +image
         +is_visible
-        +text_getter
-        +text_rect
-        +text_surf
+        +rect
         -__init__()
-        -_render_text()
+        +copy_image()
         +draw()
-        +set_text()
+        +handle_click()
+        +is_click()
         +update()
     }
     class Button {
@@ -52,26 +49,6 @@ classDiagram
         +draw()
         +handle_click()
         +is_click()
-        +update()
-    }
-    class StateElement {
-        +image
-        +is_active
-        +is_hovered
-        -__init__()
-        +update()
-    }
-    class Slot {
-        +index
-        +info_text
-        +item
-        +last_count
-        +price
-        -__init__()
-        -_update_text()
-        +draw()
-        +set_item()
-        +set_price()
         +update()
     }
     class ProgressBar {
@@ -88,15 +65,38 @@ classDiagram
         +draw()
         +update()
     }
-    class UIElement {
-        +image
-        +is_visible
-        +rect
+    class Slot {
+        +index
+        +info_text
+        +item
+        +last_count
+        +price
         -__init__()
-        +copy_image()
+        -_update_text()
         +draw()
-        +handle_click()
-        +is_click()
+        +set_item()
+        +set_price()
+        +update()
+    }
+    class StateElement {
+        +image
+        +is_active
+        +is_hovered
+        -__init__()
+        +update()
+    }
+    class TextBox {
+        -_text
+        +align
+        +config
+        +is_visible
+        +text_getter
+        +text_rect
+        +text_surf
+        -__init__()
+        -_render_text()
+        +draw()
+        +set_text()
         +update()
     }
 ```
@@ -115,13 +115,21 @@ Instead of creating rigid subclasses like `BorderedFlashingButton`, the engine u
 ```mermaid
 classDiagram
     BaseWrapper <|-- BorderWrapper
-    BaseWrapper <|-- TooltipWrapper
     BaseWrapper <|-- FlashWrapper
-    BaseWrapper <|-- ShadowWrapper
     BaseWrapper <|-- ImageSwapWrapper
+    BaseWrapper <|-- ShadowWrapper
+    BaseWrapper <|-- TooltipWrapper
     FlashWrapper *-- Timer : contains
     class Timer {
         <<EXTERNAL>>
+    }
+    class BaseWrapper {
+        +target
+        -__getattr__()
+        -__init__()
+        -__setattr__()
+        +draw()
+        +update()
     }
     class BorderWrapper {
         +surf_active
@@ -130,13 +138,6 @@ classDiagram
         -__init__()
         -_create_border_surf()
         +draw()
-    }
-    class TooltipWrapper {
-        +offset
-        +tooltip
-        -__init__()
-        +draw()
-        +update()
     }
     class FlashWrapper {
         +flash_timer
@@ -147,6 +148,13 @@ classDiagram
         +draw()
         +start_flash()
         +stop_flash()
+        +update()
+    }
+    class ImageSwapWrapper {
+        +surf_active
+        +surf_hover
+        +surf_normal
+        -__init__()
         +update()
     }
     class ShadowWrapper {
@@ -160,19 +168,11 @@ classDiagram
         +set_text()
         +update()
     }
-    class BaseWrapper {
-        +target
-        -__getattr__()
+    class TooltipWrapper {
+        +offset
+        +tooltip
         -__init__()
-        -__setattr__()
         +draw()
-        +update()
-    }
-    class ImageSwapWrapper {
-        +surf_active
-        +surf_hover
-        +surf_normal
-        -__init__()
         +update()
     }
 ```
@@ -191,93 +191,41 @@ Because assembling nested elements and wrappers can require extensive boilerplat
 <!-- BEGIN_MERMAID: ui_factory_uml.md -->
 ```mermaid
 classDiagram
-    UIFactory ..> ShadowTextBox : creates
-    UIFactory ..> UIElement : creates
-    UIFactory ..> BorderSlot : creates
-    UIFactory ..> ProgressBar : creates
-    UIFactory ..> BorderButton : creates
-    UIFactory ..> InventoryUI : creates
-    UIFactory ..> Slot : creates
-    UIFactory ..> TooltipWrapper : creates
-    UIFactory ..> Button : creates
-    UIFactory ..> FlashTextBox : creates
-    UIFactory ..> TextBox : creates
-    class BorderButton {
-        <<EXTERNAL>>
-    }
-    class BorderSlot {
-        <<EXTERNAL>>
-    }
+    UIFactory *-- TextBox : contains
+    UIFactory *-- FlashWrapper : contains
+    UIFactory *-- InventoryUI : contains
+    UIFactory *-- Button : contains
     class Button {
         <<EXTERNAL>>
     }
-    class FlashTextBox {
+    class FlashWrapper {
         <<EXTERNAL>>
     }
     class InventoryUI {
         <<EXTERNAL>>
     }
-    class ProgressBar {
-        <<EXTERNAL>>
-    }
-    class ShadowTextBox {
-        <<EXTERNAL>>
-    }
-    class Slot {
-        <<EXTERNAL>>
-    }
     class TextBox {
         <<EXTERNAL>>
     }
-    class TooltipWrapper {
-        <<EXTERNAL>>
-    }
-    class UIElement {
-        <<EXTERNAL>>
-    }
     class UIFactory {
-        +base_button
-        +base_inventory_ui
-        +base_slot
-        +base_text
-        +bg_element
-        +elements
-        +fill_element
-        +flashing_text
-        +items_kwargs
-        +merged_kwargs
-        +rect
-        +shadow_text
-        +start_x
-        +start_y
-        +surf
-        +surf_active
-        +surf_hover
-        +surf_normal
-        +text_element
-        +tooltip_box
-        +total_height
-        +total_items
-        +v_base
-        +v_normal
-        -_create_solid_surf(size, colour_name)
-        +bordered_slot(rect, index)
-        +bordered_text_button(rect, text, function, config, bg_colour, border_colour, hover_colour, active_colour, thickness)
-        +bubble_text(rect, text, text_getter, config, shadow_config, shadow_offset, align, bg_surface)
-        +bubble_text_button(rect, text, function, config, shadow_config, shadow_offset, bg_colour, border_colour, hover_colour, active_colour, thickness)
-        +button(rect, text, function, config)
-        +color_swap_text_button(rect, text, function, config, bg_normal, bg_hover, bg_active)
-        +create_grid(factory, start_pos, columns, item_size, gap, data)
-        +create_vertical_stack(factory, center_pos, item_size, gap, data)
-        +flashing_text(rect, text, text_getter, interval, config, align, auto_start)
-        +image_element(rect, image_file)
-        +inventory_ui(rect, inventory_data, columns, slot_size, padding)
-        +inventory_with_tooltip(rect, inventory_data, columns, slot_size, padding, tooltip_config, tooltip_offset)
-        +progress_bar(rect, percentage, value_getter, fill_colour, bg_colour, alignment, is_horizontal)
-        +slot(rect, index, bg_colour, image_file)
-        +solid_element(rect, colour)
-        +static_border_element(rect, colour, border_colour, thickness)
-        +text(rect, text, text_getter, config, align)
+        -_create_solid_surf()
+        +bordered_slot()
+        +bordered_text_button()
+        +bubble_text()
+        +bubble_text_button()
+        +button()
+        +color_swap_text_button()
+        +create_grid()
+        +create_vertical_stack()
+        +flashing_text()
+        +image_element()
+        +inventory_ui()
+        +inventory_with_tooltip()
+        +progress_bar()
+        +slot()
+        +solid_element()
+        +static_border_element()
+        +text()
     }
 ```
 <!-- END_MERMAID -->

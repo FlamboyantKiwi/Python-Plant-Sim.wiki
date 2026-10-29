@@ -15,14 +15,8 @@ Items are never instantiated directly in the game logic. Instead, the game calls
 ```mermaid
 classDiagram
     Item <|-- FoodItem
-    Item <|-- ToolItem
     Item <|-- SeedItem
-    class ItemFactory {
-        +create()
-    }
-    class FoodItem {
-        +use()
-    }
+    Item <|-- ToolItem
     class Item {
         +count
         +data
@@ -38,6 +32,15 @@ classDiagram
         +remove_from_stack()
         +use()
     }
+    class FoodItem {
+        +use()
+    }
+    class ItemFactory {
+        +create()
+    }
+    class SeedItem {
+        +use()
+    }
     class ToolItem {
         +max_water
         +water_level
@@ -45,9 +48,6 @@ classDiagram
         +consume_water()
         +has_water()
         +refill()
-        +use()
-    }
-    class SeedItem {
         +use()
     }
 ```

@@ -24,15 +24,20 @@ The custom AST parser translates Python code directly into Markdown UML.
 <!-- BEGIN_MERMAID: tools_uml -->
 ```mermaid
 classDiagram
+    BaseScriptGenerator <|-- DiagramGenerator
     BaseScriptGenerator <|-- EnumGenerator
     BaseScriptGenerator <|-- GhostGenerator
     NodeVisitor <|-- UMLVisitor
+    BaseScriptGenerator <|-- UMLGenerator
+    UMLCreator *-- UMLVisitor : contains
     ProjectEnv *-- Path : contains
     SpriteSheetBuilder *-- SpriteRect : contains
-    EnumGenerator *-- EnumDefinition : contains
-    UMLCreator *-- UMLVisitor : contains
+    EnumGenerator *-- Path : contains
     BaseScriptGenerator *-- Path : contains
+    UMLGenerator *-- Path : contains
     CropVisualData *-- SpriteRect : contains
+    UMLGenerator *-- UMLCreator : contains
+    EnumGenerator *-- EnumDefinition : contains
     class NodeVisitor {
         <<EXTERNAL>>
     }
@@ -43,8 +48,13 @@ classDiagram
         +output_path
         -__init__()
         -_get_autogen_header()
+        -_get_display_path()
+        -_get_timestamp()
         -_prepare_directory()
         +generate_all()
+        +inject_between_markers()
+        +run_with_cli()
+        +sync_init_files()
         +write_if_changed()
         +write_timestamp_log()
     }
@@ -73,6 +83,15 @@ classDiagram
         -_load_source()
         +build_group_sheet()
         +save_sheet()
+    }
+    class DiagramGenerator {
+        +target_paths
+        -__init__()
+        +extract_mod_name()
+        +generate_subgraphs_and_links()
+        +get_directory_tree()
+        +run()
+        +run_pyreverse()
     }
     class EnumDefinition {
         +class_name
@@ -119,12 +138,20 @@ classDiagram
         +generate_mermaid()
         +parse_code()
     }
+    class UMLGenerator {
+        +uml_creator
+        +user_inputs
+        -__init__()
+        +run()
+    }
     class ProjectEnv {
         +ASSETS_DIR
         +DIAGRAMS_DIR
         +ROOT_DIR
         +SRC_DIR
         +TOOLS_DIR
+        +TYPES_DIR
+        +UI_DIR
         +UML_DIR
         +get_python_files()
     }

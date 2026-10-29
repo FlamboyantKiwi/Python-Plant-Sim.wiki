@@ -206,24 +206,6 @@ classDiagram
     class ShopID {
         +GENERAL_STORE
     }
-    class PlayerType {
-        +BLUE_BIRD
-        +FOX
-        +GREY_CAT
-        +ORANGE_CAT
-        +RACOON
-        +WHITE_BIRD
-    }
-    class FarmAnimalType {
-        +BULL
-        +CALF
-        +CHICK
-        +LAMB
-        +PIGLET
-        +ROOSTER
-        +SHEEP
-        +TURKEY
-    }
 ```
 <!-- END_MERMAID -->
 *   **Automated Code Generation:** Core identification enums (such as `ItemID`, `ShopID`, `PlayerType`, and `FarmAnimalType`) are dynamically created and updated using the `generate_enums.py` tool (`tools/generate_enums.py`).
@@ -236,13 +218,13 @@ Data classes act as strongly-typed proxies translating raw database records or c
 ```mermaid
 classDiagram
     NamedTuple <|-- EntityConfig
-    ItemData *-- ItemCategory : contains
+    PlantData *-- SpriteRect : contains
+    StateStack *-- T : contains
     TextConfig *-- Colour : contains
+    ItemData *-- ItemCategory : contains
+    EntityConfig *-- EntityState : contains
     ItemData *-- ToolType : contains
     EntityConfig *-- AnimationGrid : contains
-    PlantData *-- SpriteRect : contains
-    EntityConfig *-- EntityState : contains
-    StateStack *-- T : contains
     class AnimationGrid {
         <<TYPE>>
         -__init__()

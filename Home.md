@@ -23,7 +23,8 @@ Use the sidebar or the links below to explore the specific systems that make up 
 
 *   **[Asset Loading Pipeline](Asset-Loading-Pipeline)** - How the centralized `AssetLoader` ingests, parses, and smartly caches raw data and spritesheets to optimize memory.
 *   **[Game States](Game-States)** - The underlying `StateStack` that dictates the flow of the application and allows states to pause, suppress, or draw over one another.
-*   **[World & Tiles (ProcGen)](World-&-Tiles)** - A deep dive into the math and logic behind the Marching Squares algorithm and dynamic tile rendering.
+*   **[Tile Generation (ProcGen)](Tiles)** - A deep dive into the math and logic behind the Marching Squares algorithm and dynamic tile rendering.
+*   **[Tile System Framework](Tile-System)** - An overview of the object-oriented factory pattern used to manage physical boundaries, interactive farming surfaces, and live environmental updates.
 *   **[UI Architecture](UI-Architecture)** - How user interfaces are constructed dynamically using the UI Factory pattern and decoupled wrapper controllers.
 * **[Inventory & Shop UI](Inventory-&-Shop-UI)** - Comprehensive overview of inventory grids, item tooltips, and interactive merchant shop menus.
 *   **[Database Integration](Database-Intergration)** - Schema and integration details for the SQLite database managing game data, views, and assets.
