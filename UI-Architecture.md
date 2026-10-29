@@ -191,10 +191,10 @@ Because assembling nested elements and wrappers can require extensive boilerplat
 <!-- BEGIN_MERMAID: ui_factory_uml.md -->
 ```mermaid
 classDiagram
-    UIFactory *-- TextBox : contains
-    UIFactory *-- FlashWrapper : contains
     UIFactory *-- InventoryUI : contains
     UIFactory *-- Button : contains
+    UIFactory *-- TextBox : contains
+    UIFactory *-- FlashWrapper : contains
     class Button {
         <<EXTERNAL>>
     }
