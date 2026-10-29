@@ -2,158 +2,137 @@
 
 The `tools` directory contains the offline build pipeline for the engine. Instead of manually maintaining repetitive boilerplate, type hints, or asset sheets, these scripts parse the project's source of truth (databases, directories, and ASTs) to automatically generate synchronized Python files and documentation.
 
+## Execution & Developer Workflow
+The automation suite is designed to be highly accessible, offering both targeted interactive CLIs for rapid iteration and a master pipeline for full project synchronization.
+
+* **The Master Build Pipeline:** To execute all code generation scripts (`generate_*.py`) in a predictable, alphabetical sequence, run the base generator. This is ideal for full-project syncing before a commit to ensure no ghosts, enums, or diagrams are out of date.
+
+```bash
+python tools/base_generator.py
+```
+
+* **Interactive CLI (Targeted Execution):** Individual tools feature an interactive CLI wrapper (BaseScriptGenerator.run_with_cli). Running a script directly will prompt you to target specific files or directories (e.g., entities/player.py, ui/inventory), preventing the need to re-parse the entire codebase during localized feature development.
+
+```bash
+python tools/generate_uml.py
+```
+
+### Batch Automation Shortcuts
+To eliminate friction during rapid iteration, the pipeline includes several Windows batch scripts that act as one-click shortcuts for complex terminal commands and maintenance tasks:
+  
+*   **`sync_all.bat` (The Master Sync):** The primary pre-commit utility. It sequentially triggers the base code generators, rebuilds the Pyreverse architecture diagrams, and pushes the live updates directly to the Wiki, ensuring the entire project is perfectly synchronized before pushing to version control. 
+*   **`clean_cache.bat` (The Repo Scrubber):** Recursively hunts down and deletes Python `__pycache__` folders and removes compiled PyInstaller artifacts (`build`, `dist`, `.spec`), ensuring a completely clean workspace.
+*   **`update_diagrams.bat`:** Automatically navigates directory scopes and triggers the structural Pyreverse generation pipeline (`generate_diagrams.py`), pausing at the end to display telemetry and error logs. 
+*   **`update_wiki.bat`:** Resolves the relative path to the external `Python-Plant-Sim.wiki` repository and executes the injection script to push live documentation updates without requiring manual path typing.
+*   **`build.bat`:** Executes the PyInstaller production build and automatically purges the messy `build` cache and `.spec` files left behind by the compiler.
+
 ## Project Environment Management
 The `ProjectEnv` class acts as the centralized router for the entire repository. It statically defines all major system paths (`ASSETS_DIR`, `SRC_DIR`, `UML_DIR`, `TOOLS_DIR`), ensuring that the automation scripts can safely read and write files regardless of where the script is executed from. 
 
 ## The Script Generation Pipeline
 Code generation is standardized through a predictable inheritance tree, preventing duplicated file I/O logic across different tools.
 
-*   **`BaseScriptGenerator`:** The foundational class that manages output paths, writes standardized auto-generated file headers, and includes an intelligent `write_if_changed` method to prevent unnecessary file modification timestamps if the generated output perfectly matches the existing file.
+*   **`BaseScriptGenerator`:** The foundational class that manages output paths and writes standardized auto-generated file headers. It includes an intelligent `write_if_changed` method to prevent unnecessary file modification timestamps (and Git history thrashing) by checking if the compiled output perfectly matches the existing disk file. It also handles universal marker injection (`# BEGIN ...`) to seamlessly synchronize `__init__.py` export blocks.
 *   **`GhostGenerator`:** Fixes static typing for the dynamic UI Wrappers. It registers base elements and wrappers, outputting a file of empty placeholder classes (Ghosts) so IDE type checkers can correctly interpret complex composite UI assemblies.
 *   **`EnumGenerator`:** Scans standard asset directories and SQLite database tables to dynamically build Python `EnumDefinition` objects. It normalizes names (converting camel case or spaces to screaming snake case) and compiles them into a strictly typed Python enum file, guaranteeing that code identifiers perfectly match external asset files.
 
 ## Asset Assembly
-*   **`SpriteSheetBuilder`:** Automates the construction of complex, multi-part sprite sheets. It calculates dimensions and selectively draws constituent parts (`_draw_container`, `_draw_fruit`, `_draw_world_art`) sourced from `CropVisualData` rules and precise `SpriteRect` coordinates, outputting a finalized, unified graphic.
+*   **`SpriteSheetBuilder`:** Developed during a major architectural overhaul, this tool automates the conversion of legacy art assets into a highly efficient, database-friendly format. It calculates dimensions and selectively draws constituent parts (`_draw_container`, `_draw_fruit`, `_draw_world_art`) sourced from `CropVisualData` rules and precise `SpriteRect` coordinates, outputting a finalized, unified graphic. This was used to help convert images and data into a better format.
 
 ## Documentation Generator
 The custom AST parser translates Python code directly into Markdown UML.
 
-*   **`UMLVisitor`:** Extends Python's native `ast.NodeVisitor` to traverse source code. It cleanly extracts aliases, classes, methods, and variables, sorting relationships into strict compositions or dependencies.
-*   **`UMLCreator`:** Manages the overarching parsing lifecycle. It pre-loads background type libraries to resolve external references, feeds target code into the visitor, and compiles the raw AST data into fully formatted Mermaid syntax (`generate_mermaid`).
-
-<!-- BEGIN_MERMAID: tools_uml -->
+* **`UMLVisitor` & `UMLCreator`:** Extends Python's native `ast.NodeVisitor` to traverse source code. It cleanly extracts aliases, classes, methods, and variables, sorting relationships into strict compositions or dependencies before compiling the raw AST data into fully formatted Mermaid syntax (`generate_mermaid`).  
+* **`DiagramGenerator`:** Wraps Pyreverse to generate high-level architectural maps (packages_clean.md) alongside focused structural sub-package diagrams.  
+* **Wiki Injection (`update_wiki.py`):** Scans the external `Python-Plant-Sim.wiki` repository and seamlessly injects the latest generated Mermaid diagrams directly between HTML comment markers (e.g., `<!-- BEGIN_MERMAID: world_uml -->
 ```mermaid
 classDiagram
-    BaseScriptGenerator <|-- DiagramGenerator
-    BaseScriptGenerator <|-- EnumGenerator
-    BaseScriptGenerator <|-- GhostGenerator
-    NodeVisitor <|-- UMLVisitor
-    BaseScriptGenerator <|-- UMLGenerator
-    UMLCreator *-- UMLVisitor : contains
-    ProjectEnv *-- Path : contains
-    SpriteSheetBuilder *-- SpriteRect : contains
-    EnumGenerator *-- Path : contains
-    BaseScriptGenerator *-- Path : contains
-    UMLGenerator *-- Path : contains
-    CropVisualData *-- SpriteRect : contains
-    UMLGenerator *-- UMLCreator : contains
-    EnumGenerator *-- EnumDefinition : contains
-    class NodeVisitor {
+    Sprite <|-- Tile
+    Tile <|-- GroundTile
+    Tile <|-- WaterTile
+    Level *-- MapTileGroup : contains
+    Tile *-- Entity : contains
+    Tile *-- Level : contains
+    Level *-- Tile : contains
+    GroundTile *-- Plant : contains
+    class Entity {
         <<EXTERNAL>>
     }
-    class Path {
+    class MapTileGroup {
         <<EXTERNAL>>
     }
-    class BaseScriptGenerator {
-        +output_path
+    class Plant {
+        <<EXTERNAL>>
+    }
+    class Sprite {
+        <<EXTERNAL>>
+    }
+    class Level {
+        +MAP_HEIGHT
+        +MAP_WIDTH
+        +all_tiles
+        +node_map
+        +plant_group
+        +player_sprite
+        +tile_grid
         -__init__()
-        -_get_autogen_header()
-        -_get_display_path()
-        -_get_timestamp()
-        -_prepare_directory()
-        +generate_all()
-        +inject_between_markers()
-        +run_with_cli()
-        +sync_init_files()
-        +write_if_changed()
-        +write_timestamp_log()
+        -_get_node_status()
+        -_get_tile_assets()
+        +draw()
+        +generate_level()
+        +get_tile()
+        +spawn_plant()
+        +tile_list()
+        +till_map_node()
+        +update()
     }
-    class SpriteRect {
-        +h
-        +w
-        +x
-        +y
-        +extract_from()
+    class MapGenerator {
+        +DIRT_NODE
+        +GRASS_NODE
+        +WATER_NODE
+        +draw_blob()
+        +generate()
     }
-    class CropVisualData {
-        +container
-        +fruit
-        +is_tree
-        +world_art
-    }
-    class SpriteSheetBuilder {
-        +alt_sheet
-        +assets_dir
-        +main_sheet
+    class Tile {
+        -_base_obstructed
+        +detail_image
+        +grid_x
+        +grid_y
+        +image
+        +is_tilled
+        +level
+        +occupant
+        +position
+        +rect
+        +tile_type_key
+        +tillable
+        +watered
         -__init__()
-        -_calculate_dimensions()
-        -_draw_container()
-        -_draw_fruit()
-        -_draw_world_art()
-        -_load_source()
-        +build_group_sheet()
-        +save_sheet()
+        +add_occupant()
+        +plant()
+        +refresh_terrain()
+        +till()
+        +water()
     }
-    class DiagramGenerator {
-        +target_paths
+    class GroundTile {
+        +base_image
+        +image
+        +is_tilled
+        +tillable
+        +watered
         -__init__()
-        +extract_mod_name()
-        +generate_subgraphs_and_links()
-        +get_directory_tree()
-        +run()
-        +run_pyreverse()
+        +plant()
+        +refresh_terrain()
+        +till()
+        +water()
     }
-    class EnumDefinition {
-        +class_name
-        +docstring
-        +keys
-    }
-    class EnumGenerator {
-        -_definitions
-        +db_path
+    class WaterTile {
+        -_base_obstructed
+        +base_image
+        +image
         -__init__()
-        -_camel_to_screaming_snake()
-        -_compile_enum_string()
-        -_normalize_class_name()
-        +add_asset_directories()
-        +add_database_tables()
-        +run()
-    }
-    class GhostGenerator {
-        +elements
-        +wrappers
-        -__init__()
-        +register_elements()
-        +register_wrappers()
-        +run()
-    }
-    class UMLVisitor {
-        +aliases
-        +classes
-        +compositions
-        +dependencies
-        +relationships
-        -__init__()
-        -_extract_from_assignment()
-        +is_custom_class()
-        +visit_ClassDef()
-    }
-    class UMLCreator {
-        +alias_library
-        +type_library
-        +visitor
-        -__init__()
-        -_get_vis()
-        -_preload_types()
-        +generate_mermaid()
-        +parse_code()
-    }
-    class UMLGenerator {
-        +uml_creator
-        +user_inputs
-        -__init__()
-        +run()
-    }
-    class ProjectEnv {
-        +ASSETS_DIR
-        +DIAGRAMS_DIR
-        +ROOT_DIR
-        +SRC_DIR
-        +TOOLS_DIR
-        +TYPES_DIR
-        +UI_DIR
-        +UML_DIR
-        +get_python_files()
+        +refresh_terrain()
+        +water()
     }
 ```
 <!-- END_MERMAID -->
